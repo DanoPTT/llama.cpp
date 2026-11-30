@@ -1200,13 +1200,17 @@ static int2 mmq_few_wmma_ncols_range(const ggml_type type, const int cc) {
     }
 }
 
+// The WMMA few-row kernel is enabled on RDNA3_5 ONLY (D112).  It was tuned there and is validated there
+// (`MUL_MAT` 2876/2876, a launch census, and greedy text identical to the pre-hop build; up to 2.4x at
 // 3..8 src1 columns).
 //
 // RDNA4 (gfx120x) is NOT: it turns a delivery-validated Q4_K model's greedy text from `9d322259ff60` into
 // selector on this predicate restores the reference exactly (`INVARIANTS.md` r386-wip, TODO #406).  RDNA3_0
 // Both therefore keep the pre-#32224 selection: with this false, ggml_cuda_mmq_few_min_ncols() falls through
+// to its NVIDIA-only branch and returns 0, i.e. MMQ/MMVQ pick the kernel.
 //
 // GGML_CUDA_MMQ_FEW_WMMA overrides the policy in BOTH directions for the TODO #406 investigation (a
+// diagnostic, `DIAGNOSTIC.md` section 37): "0" forces it off everywhere, a nonzero value forces it on for
 // the unvalidated arches too, and unset (the shipped default) is RDNA3_5 only.
 static bool mmq_few_use_wmma(const int cc) {
     if (!GGML_CUDA_CC_IS_RDNA3(cc) && !GGML_CUDA_CC_IS_RDNA4(cc)) {

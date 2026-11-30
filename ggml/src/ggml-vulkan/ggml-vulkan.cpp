@@ -17363,6 +17363,8 @@ static bool ggml_backend_vk_device_supports_op(ggml_backend_dev_t dev, const ggm
             }
         case GGML_OP_GATED_DELTA_NET:
             {
+                // op param 0 is the snapshot-slot count K (the delivery's rollback engine, block 0005): this
+                // kernel writes ONE final state, so claiming K > 1 would let a rollback restore a slot that was
                 if (ggml_get_op_params_i32(op, 0) != 1) {
                     return false;
                 }
