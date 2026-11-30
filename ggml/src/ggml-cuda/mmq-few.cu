@@ -1205,6 +1205,7 @@ static int2 mmq_few_wmma_ncols_range(const ggml_type type, const int cc) {
 // 3..8 src1 columns).
 //
 // RDNA4 (gfx120x) is NOT: it turns a delivery-validated Q4_K model's greedy text from `9d322259ff60` into
+// degenerate output while every `MUL_MAT` case still passes, so the op matrix cannot see it, and a 1-bit
 // selector on this predicate restores the reference exactly (`INVARIANTS.md` r386-wip, TODO #406).  RDNA3_0
 // Both therefore keep the pre-#32224 selection: with this false, ggml_cuda_mmq_few_min_ncols() falls through
 // to its NVIDIA-only branch and returns 0, i.e. MMQ/MMVQ pick the kernel.
