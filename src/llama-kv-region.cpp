@@ -15,6 +15,7 @@
 
 #include <cstdlib>
 #include <cstring>
+#include <stdexcept>  // std::runtime_error (MSVC STL does not pull it in; backport of stew #406 fix from r408)
 
 //
 // wip/kv-residency (TODO #117): provider P1 for the KV cache -- a growable VMM region instead of one
